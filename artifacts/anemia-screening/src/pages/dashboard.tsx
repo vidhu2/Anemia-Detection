@@ -93,7 +93,6 @@ export default function Dashboard() {
                   <Clock className="w-5 h-5 text-slate-400" />
                   <CardTitle className="text-lg font-semibold text-slate-800">Recent Screenings</CardTitle>
                 </div>
-                <CardDescription>Latest patient analyses requiring clinical attention or review.</CardDescription>
               </CardHeader>
               <CardContent className="p-0">
                 {dashboard.recentScreenings.length === 0 ? (
