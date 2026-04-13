@@ -61,7 +61,6 @@ export function AppLayout({ children }: AppLayoutProps) {
             <div className="flex flex-col">
               <span className="font-bold text-sm tracking-wide leading-tight">R
               RetinaScreen</span>
-              <span className="text-[10px] text-white/80 font-medium tracking-wider uppercase">CLINICAL WORKSTATION</span>
             </div>
           </SidebarHeader>
           <SidebarContent>
