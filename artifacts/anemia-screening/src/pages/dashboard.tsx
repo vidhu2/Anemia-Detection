@@ -104,7 +104,6 @@ export default function Dashboard() {
                   <Table>
                     <TableHeader className="bg-slate-50/50">
                       <TableRow>
-                        <TableHead className="font-semibold text-slate-600">Patient ID</TableHead>
                         <TableHead className="font-semibold text-slate-600">Name</TableHead>
                         <TableHead className="font-semibold text-slate-600">Date</TableHead>
                         <TableHead className="font-semibold text-slate-600">Prediction</TableHead>
