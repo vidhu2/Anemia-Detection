@@ -19,7 +19,7 @@ export default function Dashboard() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-slate-900">Clinical Overview</h1>
-            <p className="text-slate-500 mt-1">Screening volume and risk distribution across patients.</p>
+            <p className="text-slate-500 mt-1">Screening volume and risk distribution.</p>
           </div>
           <Button asChild className="gap-2 font-semibold shadow-sm">
             <Link href="/screen" data-testid="link-new-screening">
