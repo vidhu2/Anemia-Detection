@@ -8,3 +8,125 @@
 export interface HealthStatus {
   status: string;
 }
+
+export type Role = (typeof Role)[keyof typeof Role];
+
+export const Role = {
+  admin: "admin",
+  clinician: "clinician",
+} as const;
+
+export interface User {
+  id: number;
+  email: string;
+  fullName: string;
+  role: Role;
+  createdAt: string;
+}
+
+export interface RegisterRequest {
+  email: string;
+  /** @minLength 8 */
+  password: string;
+  /** @minLength 2 */
+  fullName: string;
+  role?: Role;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface AuthResponse {
+  user: User;
+  message: string;
+}
+
+export interface CurrentUserResponse {
+  user: User | null;
+}
+
+export interface MessageResponse {
+  message: string;
+}
+
+export interface PreprocessingStep {
+  name: string;
+  description: string;
+  status: string;
+}
+
+export interface ModelBranchContribution {
+  branch: string;
+  focus: string;
+  contribution: number;
+}
+
+export type ScreeningSummaryLabel =
+  (typeof ScreeningSummaryLabel)[keyof typeof ScreeningSummaryLabel];
+
+export const ScreeningSummaryLabel = {
+  Anemic: "Anemic",
+  "Non-Anemic": "Non-Anemic",
+} as const;
+
+export interface ScreeningSummary {
+  id: number;
+  patientName: string;
+  patientIdentifier: string;
+  age: number;
+  sex: string;
+  probability: number;
+  label: ScreeningSummaryLabel;
+  status: string;
+  createdAt: string;
+}
+
+export type ScreeningDetail = ScreeningSummary & {
+  notes: string;
+  clinicianExplanation: string;
+  originalImage: string;
+  preprocessedImage: string;
+  gradCamImage: string;
+  saliencyImage: string;
+  preprocessing: PreprocessingStep[];
+  modelArchitecture: ModelBranchContribution[];
+  confidenceInterval: string;
+};
+
+export interface DashboardResponse {
+  totalScreenings: number;
+  anemicCount: number;
+  nonAnemicCount: number;
+  highRiskCount: number;
+  averageProbability: number;
+  recentScreenings: ScreeningSummary[];
+}
+
+export interface ScreeningListResponse {
+  screenings: ScreeningSummary[];
+}
+
+export interface ScreeningDetailResponse {
+  screening: ScreeningDetail;
+}
+
+export type CreateScreeningBodySex =
+  (typeof CreateScreeningBodySex)[keyof typeof CreateScreeningBodySex];
+
+export const CreateScreeningBodySex = {
+  female: "female",
+  male: "male",
+  other: "other",
+  undisclosed: "undisclosed",
+} as const;
+
+export type CreateScreeningBody = {
+  patientName: string;
+  patientIdentifier: string;
+  age: number;
+  sex: CreateScreeningBodySex;
+  notes?: string;
+  image: Blob;
+};

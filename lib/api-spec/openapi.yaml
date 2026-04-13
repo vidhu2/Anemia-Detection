@@ -10,6 +10,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: screening
+    description: Retinal anemia screening operations
 paths:
   /healthz:
     get:
@@ -24,6 +28,164 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /auth/register:
+    post:
+      operationId: registerUser
+      tags: [auth]
+      summary: Register clinician account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "200":
+          description: Registered and authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+  /auth/login:
+    post:
+      operationId: loginUser
+      tags: [auth]
+      summary: Login clinician account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Authenticated session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+  /auth/logout:
+    post:
+      operationId: logoutUser
+      tags: [auth]
+      summary: Logout current account
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current authenticated clinician
+      responses:
+        "200":
+          description: Current user or null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentUserResponse"
+  /dashboard:
+    get:
+      operationId: getClinicalDashboard
+      tags: [screening]
+      summary: Clinical dashboard summary
+      responses:
+        "200":
+          description: Dashboard metrics and recent cases
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardResponse"
+  /screenings:
+    get:
+      operationId: listScreenings
+      tags: [screening]
+      summary: List patient screening records
+      responses:
+        "200":
+          description: Screening records
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScreeningListResponse"
+    post:
+      operationId: createScreening
+      tags: [screening]
+      summary: Upload retinal image and run anemia screening
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                patientName:
+                  type: string
+                patientIdentifier:
+                  type: string
+                age:
+                  type: integer
+                sex:
+                  type: string
+                  enum: [female, male, other, undisclosed]
+                notes:
+                  type: string
+                image:
+                  type: string
+                  format: binary
+              required:
+                - patientName
+                - patientIdentifier
+                - age
+                - sex
+                - image
+      responses:
+        "200":
+          description: Screening result with XAI outputs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScreeningDetailResponse"
+  /screenings/{id}:
+    get:
+      operationId: getScreening
+      tags: [screening]
+      summary: Get a screening report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Screening result with XAI outputs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScreeningDetailResponse"
+  /screenings/{id}/report:
+    get:
+      operationId: downloadScreeningReport
+      tags: [screening]
+      summary: Download clinical report as PDF-compatible HTML
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Report document
+          content:
+            text/html:
+              schema:
+                type: string
 components:
   schemas:
     HealthStatus:
@@ -33,4 +195,169 @@ components:
           type: string
       required:
         - status
-
+    Role:
+      type: string
+      enum: [admin, clinician]
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        fullName:
+          type: string
+        role:
+          $ref: "#/components/schemas/Role"
+        createdAt:
+          type: string
+      required: [id, email, fullName, role, createdAt]
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        fullName:
+          type: string
+          minLength: 2
+        role:
+          $ref: "#/components/schemas/Role"
+      required: [email, password, fullName]
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required: [email, password]
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        message:
+          type: string
+      required: [user, message]
+    CurrentUserResponse:
+      type: object
+      properties:
+        user:
+          anyOf:
+            - $ref: "#/components/schemas/User"
+            - type: "null"
+      required: [user]
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+    PreprocessingStep:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+      required: [name, description, status]
+    ModelBranchContribution:
+      type: object
+      properties:
+        branch:
+          type: string
+        focus:
+          type: string
+        contribution:
+          type: number
+      required: [branch, focus, contribution]
+    ScreeningSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        patientName:
+          type: string
+        patientIdentifier:
+          type: string
+        age:
+          type: integer
+        sex:
+          type: string
+        probability:
+          type: number
+        label:
+          type: string
+          enum: [Anemic, Non-Anemic]
+        status:
+          type: string
+        createdAt:
+          type: string
+      required: [id, patientName, patientIdentifier, age, sex, probability, label, status, createdAt]
+    ScreeningDetail:
+      allOf:
+        - $ref: "#/components/schemas/ScreeningSummary"
+        - type: object
+          properties:
+            notes:
+              type: string
+            clinicianExplanation:
+              type: string
+            originalImage:
+              type: string
+            preprocessedImage:
+              type: string
+            gradCamImage:
+              type: string
+            saliencyImage:
+              type: string
+            preprocessing:
+              type: array
+              items:
+                $ref: "#/components/schemas/PreprocessingStep"
+            modelArchitecture:
+              type: array
+              items:
+                $ref: "#/components/schemas/ModelBranchContribution"
+            confidenceInterval:
+              type: string
+          required: [notes, clinicianExplanation, originalImage, preprocessedImage, gradCamImage, saliencyImage, preprocessing, modelArchitecture, confidenceInterval]
+    DashboardResponse:
+      type: object
+      properties:
+        totalScreenings:
+          type: integer
+        anemicCount:
+          type: integer
+        nonAnemicCount:
+          type: integer
+        highRiskCount:
+          type: integer
+        averageProbability:
+          type: number
+        recentScreenings:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScreeningSummary"
+      required: [totalScreenings, anemicCount, nonAnemicCount, highRiskCount, averageProbability, recentScreenings]
+    ScreeningListResponse:
+      type: object
+      properties:
+        screenings:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScreeningSummary"
+      required: [screenings]
+    ScreeningDetailResponse:
+      type: object
+      properties:
+        screening:
+          $ref: "#/components/schemas/ScreeningDetail"
+      required: [screening]

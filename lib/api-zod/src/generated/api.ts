@@ -14,3 +14,219 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Register clinician account
+ */
+export const registerUserBodyPasswordMin = 8;
+
+export const registerUserBodyFullNameMin = 2;
+
+export const RegisterUserBody = zod.object({
+  email: zod.string().email(),
+  password: zod.string().min(registerUserBodyPasswordMin),
+  fullName: zod.string().min(registerUserBodyFullNameMin),
+  role: zod.enum(["admin", "clinician"]).optional(),
+});
+
+export const RegisterUserResponse = zod.object({
+  user: zod.object({
+    id: zod.number(),
+    email: zod.string(),
+    fullName: zod.string(),
+    role: zod.enum(["admin", "clinician"]),
+    createdAt: zod.string(),
+  }),
+  message: zod.string(),
+});
+
+/**
+ * @summary Login clinician account
+ */
+export const LoginUserBody = zod.object({
+  email: zod.string().email(),
+  password: zod.string(),
+});
+
+export const LoginUserResponse = zod.object({
+  user: zod.object({
+    id: zod.number(),
+    email: zod.string(),
+    fullName: zod.string(),
+    role: zod.enum(["admin", "clinician"]),
+    createdAt: zod.string(),
+  }),
+  message: zod.string(),
+});
+
+/**
+ * @summary Logout current account
+ */
+export const LogoutUserResponse = zod.object({
+  message: zod.string(),
+});
+
+/**
+ * @summary Get current authenticated clinician
+ */
+export const GetCurrentUserResponse = zod.object({
+  user: zod.union([
+    zod.object({
+      id: zod.number(),
+      email: zod.string(),
+      fullName: zod.string(),
+      role: zod.enum(["admin", "clinician"]),
+      createdAt: zod.string(),
+    }),
+    zod.null(),
+  ]),
+});
+
+/**
+ * @summary Clinical dashboard summary
+ */
+export const GetClinicalDashboardResponse = zod.object({
+  totalScreenings: zod.number(),
+  anemicCount: zod.number(),
+  nonAnemicCount: zod.number(),
+  highRiskCount: zod.number(),
+  averageProbability: zod.number(),
+  recentScreenings: zod.array(
+    zod.object({
+      id: zod.number(),
+      patientName: zod.string(),
+      patientIdentifier: zod.string(),
+      age: zod.number(),
+      sex: zod.string(),
+      probability: zod.number(),
+      label: zod.enum(["Anemic", "Non-Anemic"]),
+      status: zod.string(),
+      createdAt: zod.string(),
+    }),
+  ),
+});
+
+/**
+ * @summary List patient screening records
+ */
+export const ListScreeningsResponse = zod.object({
+  screenings: zod.array(
+    zod.object({
+      id: zod.number(),
+      patientName: zod.string(),
+      patientIdentifier: zod.string(),
+      age: zod.number(),
+      sex: zod.string(),
+      probability: zod.number(),
+      label: zod.enum(["Anemic", "Non-Anemic"]),
+      status: zod.string(),
+      createdAt: zod.string(),
+    }),
+  ),
+});
+
+/**
+ * @summary Upload retinal image and run anemia screening
+ */
+export const CreateScreeningBody = zod.object({
+  patientName: zod.string(),
+  patientIdentifier: zod.string(),
+  age: zod.number(),
+  sex: zod.enum(["female", "male", "other", "undisclosed"]),
+  notes: zod.string().optional(),
+  image: zod.instanceof(File),
+});
+
+export const CreateScreeningResponse = zod.object({
+  screening: zod
+    .object({
+      id: zod.number(),
+      patientName: zod.string(),
+      patientIdentifier: zod.string(),
+      age: zod.number(),
+      sex: zod.string(),
+      probability: zod.number(),
+      label: zod.enum(["Anemic", "Non-Anemic"]),
+      status: zod.string(),
+      createdAt: zod.string(),
+    })
+    .and(
+      zod.object({
+        notes: zod.string(),
+        clinicianExplanation: zod.string(),
+        originalImage: zod.string(),
+        preprocessedImage: zod.string(),
+        gradCamImage: zod.string(),
+        saliencyImage: zod.string(),
+        preprocessing: zod.array(
+          zod.object({
+            name: zod.string(),
+            description: zod.string(),
+            status: zod.string(),
+          }),
+        ),
+        modelArchitecture: zod.array(
+          zod.object({
+            branch: zod.string(),
+            focus: zod.string(),
+            contribution: zod.number(),
+          }),
+        ),
+        confidenceInterval: zod.string(),
+      }),
+    ),
+});
+
+/**
+ * @summary Get a screening report
+ */
+export const GetScreeningParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetScreeningResponse = zod.object({
+  screening: zod
+    .object({
+      id: zod.number(),
+      patientName: zod.string(),
+      patientIdentifier: zod.string(),
+      age: zod.number(),
+      sex: zod.string(),
+      probability: zod.number(),
+      label: zod.enum(["Anemic", "Non-Anemic"]),
+      status: zod.string(),
+      createdAt: zod.string(),
+    })
+    .and(
+      zod.object({
+        notes: zod.string(),
+        clinicianExplanation: zod.string(),
+        originalImage: zod.string(),
+        preprocessedImage: zod.string(),
+        gradCamImage: zod.string(),
+        saliencyImage: zod.string(),
+        preprocessing: zod.array(
+          zod.object({
+            name: zod.string(),
+            description: zod.string(),
+            status: zod.string(),
+          }),
+        ),
+        modelArchitecture: zod.array(
+          zod.object({
+            branch: zod.string(),
+            focus: zod.string(),
+            contribution: zod.number(),
+          }),
+        ),
+        confidenceInterval: zod.string(),
+      }),
+    ),
+});
+
+/**
+ * @summary Download clinical report as PDF-compatible HTML
+ */
+export const DownloadScreeningReportParams = zod.object({
+  id: zod.coerce.number(),
+});
