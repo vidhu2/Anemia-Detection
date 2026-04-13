@@ -94,7 +94,6 @@ export function AppLayout({ children }: AppLayoutProps) {
                 </div>
                 <div className="flex flex-col overflow-hidden">
                   <span className="text-sm font-medium truncate">{user?.user?.fullName || "Clinician"}</span>
-                  <span className="text-xs text-muted-foreground truncate capitalize">{user?.user?.role || "Staff"}</span>
                 </div>
               </div>
               <Button variant="outline" size="sm" onClick={handleLogout} className="w-full justify-start text-muted-foreground hover:text-foreground">
