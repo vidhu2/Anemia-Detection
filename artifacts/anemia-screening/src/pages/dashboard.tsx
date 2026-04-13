@@ -1,7 +1,7 @@
 import { useGetClinicalDashboard } from "@workspace/api-client-react";
 import { Link } from "wouter";
 import { Activity, AlertTriangle, CheckCircle, Clock, FilePlus, Eye, Users } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
