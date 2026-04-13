@@ -112,9 +112,6 @@ export default function Dashboard() {
                     <TableBody>
                       {dashboard.recentScreenings.map((screening) => (
                         <TableRow key={screening.id} className="hover:bg-slate-50 transition-colors">
-                          <TableCell className="font-mono text-sm text-slate-500">
-                            {screening.patientIdentifier}
-                          </TableCell>
                           <TableCell className="font-medium text-slate-900">
                             {screening.patientName}
                           </TableCell>
