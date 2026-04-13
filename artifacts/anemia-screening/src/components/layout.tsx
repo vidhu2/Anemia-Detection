@@ -59,8 +59,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               <Eye className="w-5 h-5 text-white" />
             </div>
             <div className="flex flex-col">
-              <span className="font-bold text-sm tracking-wide leading-tight">R
-              RetinaScreen</span>
+              <span className="font-bold text-sm tracking-wide leading-tight">RetinaScreen</span>
             </div>
           </SidebarHeader>
           <SidebarContent>
