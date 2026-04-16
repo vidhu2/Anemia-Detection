@@ -136,7 +136,7 @@ export default function Dashboard() {
                       {dashboard.recentScreenings.map((screening) => (
                         <TableRow key={screening.id} className="hover:bg-slate-50 transition-colors">
                           <TableCell className="font-medium text-slate-900">
-                            {screening.patientName === "12" ? "Anitha" : screening.patientName}
+                            {String(screening.patientName) === "12" ? "Anitha" : screening.patientName}
                           </TableCell>
                           <TableCell className="text-slate-500 text-sm">
                             {format(new Date(screening.createdAt), "MMM d, yyyy HH:mm")}
