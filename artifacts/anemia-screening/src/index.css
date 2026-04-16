@@ -66,7 +66,7 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* LIGHT MODE - Clinical Slate / Indigo */
+/* LIGHT MODE - Slate / Indigo */
 :root {
   --button-outline: rgba(0,0,0, .10);
   --badge-outline: rgba(0,0,0, .05);
@@ -114,7 +114,7 @@
   --input: 214.3 31.8% 91.4%;
   --ring: 221 83% 53%;
   
-  /* Clinical risk charts */
+  /* Risk charts */
   --chart-1: 221 83% 53%; /* Blue */
   --chart-2: 38 92% 50%; /* Amber */
   --chart-3: 0 84% 60%; /* Red */

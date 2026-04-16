@@ -44,7 +44,7 @@ app.use(
     if (res.headersSent) {
       return;
     }
-    res.status(500).json({ message: "Clinical service error" });
+    res.status(500).json({ message: "Service error" });
   },
 );
 

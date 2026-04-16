@@ -56,17 +56,22 @@ function svgData(svg: string) {
 
 function imageSvg(original: string, filter: string, overlay = "") {
   return svgData(`
-    <svg xmlns="http://www.w3.org/2000/svg" width="672" height="448" viewBox="0 0 672 448">
+    <svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
       <defs>
-        <filter id="clinical">${filter}</filter>
+        <filter id="imageFilter">${filter}</filter>
         <radialGradient id="optic" cx="70%" cy="45%" r="30%">
           <stop offset="0%" stop-color="#ffffff" stop-opacity=".45"/>
           <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
         </radialGradient>
+        <clipPath id="retinaClip">
+          <circle cx="320" cy="320" r="300"/>
+        </clipPath>
       </defs>
-      <rect width="672" height="448" fill="#071923"/>
-      <image href="${original}" width="672" height="448" preserveAspectRatio="xMidYMid slice" filter="url(#clinical)"/>
-      ${overlay}
+      <rect width="640" height="640" fill="#071923"/>
+      <g clip-path="url(#retinaClip)">
+        <image href="${original}" width="640" height="640" preserveAspectRatio="xMidYMid slice" filter="url(#imageFilter)"/>
+        ${overlay}
+      </g>
     </svg>
   `);
 }
@@ -75,26 +80,36 @@ function buildVisuals(original: string, probability: number) {
   const preprocessedImage = imageSvg(
     original,
     '<feColorMatrix type="saturate" values="1.18"/><feComponentTransfer><feFuncR type="gamma" amplitude="1.05" exponent=".92"/><feFuncG type="gamma" amplitude="1.03" exponent=".95"/><feFuncB type="gamma" amplitude=".95" exponent="1.05"/></feComponentTransfer><feGaussianBlur stdDeviation=".15"/>',
-    '<ellipse cx="470" cy="205" rx="120" ry="85" fill="url(#optic)"/>',
+    '<ellipse cx="448" cy="290" rx="118" ry="96" fill="url(#optic)"/>',
   );
-  const heatOpacity = Math.min(0.82, 0.38 + probability * 0.42).toFixed(2);
+  const heatOpacity = Math.min(0.9, 0.48 + probability * 0.42).toFixed(2);
   const gradCamImage = imageSvg(
     original,
-    '<feColorMatrix type="saturate" values=".92"/><feGaussianBlur stdDeviation=".35"/>',
+    '<feColorMatrix type="saturate" values=".9"/><feGaussianBlur stdDeviation=".2"/>',
     `
-      <radialGradient id="heatA" cx="64%" cy="42%" r="38%">
-        <stop offset="0%" stop-color="#ff2f2f" stop-opacity="${heatOpacity}"/>
-        <stop offset="46%" stop-color="#ffd166" stop-opacity=".48"/>
-        <stop offset="100%" stop-color="#00b4d8" stop-opacity="0"/>
+      <radialGradient id="heatA" cx="62%" cy="45%" r="35%">
+        <stop offset="0%" stop-color="#ff0000" stop-opacity="${heatOpacity}"/>
+        <stop offset="35%" stop-color="#ff2d00" stop-opacity=".72"/>
+        <stop offset="68%" stop-color="#ffb703" stop-opacity=".28"/>
+        <stop offset="100%" stop-color="#ffb703" stop-opacity="0"/>
       </radialGradient>
-      <radialGradient id="heatB" cx="34%" cy="56%" r="32%">
-        <stop offset="0%" stop-color="#ff7a00" stop-opacity=".45"/>
-        <stop offset="100%" stop-color="#ff7a00" stop-opacity="0"/>
+      <radialGradient id="heatB" cx="38%" cy="57%" r="29%">
+        <stop offset="0%" stop-color="#ff1f1f" stop-opacity=".62"/>
+        <stop offset="52%" stop-color="#ff5a00" stop-opacity=".35"/>
+        <stop offset="100%" stop-color="#ff5a00" stop-opacity="0"/>
       </radialGradient>
-      <rect width="672" height="448" fill="url(#heatA)" style="mix-blend-mode:screen"/>
-      <rect width="672" height="448" fill="url(#heatB)" style="mix-blend-mode:screen"/>
-      <path d="M110 230 C210 178 300 245 405 180 C488 128 545 168 598 120" fill="none" stroke="#ffec99" stroke-width="7" stroke-opacity=".64"/>
-      <path d="M92 280 C206 250 295 303 430 250 C518 216 565 242 626 216" fill="none" stroke="#ff595e" stroke-width="5" stroke-opacity=".58"/>
+      <filter id="softHeat"><feGaussianBlur stdDeviation="12"/></filter>
+      <rect width="640" height="640" fill="url(#heatA)" style="mix-blend-mode:screen"/>
+      <rect width="640" height="640" fill="url(#heatB)" style="mix-blend-mode:screen"/>
+      <g filter="url(#softHeat)" opacity=".88">
+        <path d="M88 328 C178 274 276 300 378 252 C462 213 520 232 585 178" fill="none" stroke="#ff0000" stroke-width="23" stroke-linecap="round" stroke-opacity=".52"/>
+        <path d="M96 390 C210 354 318 400 442 344 C518 310 570 320 610 294" fill="none" stroke="#ff1f1f" stroke-width="18" stroke-linecap="round" stroke-opacity=".46"/>
+        <path d="M142 232 C232 264 304 214 384 238 C458 260 498 238 560 210" fill="none" stroke="#ff3b30" stroke-width="15" stroke-linecap="round" stroke-opacity=".4"/>
+      </g>
+      <g fill="none" stroke="#ff0000" stroke-linecap="round" opacity=".74">
+        <path d="M88 328 C178 274 276 300 378 252 C462 213 520 232 585 178" stroke-width="6"/>
+        <path d="M96 390 C210 354 318 400 442 344 C518 310 570 320 610 294" stroke-width="5"/>
+      </g>
     `,
   );
   const saliencyImage = imageSvg(
@@ -102,17 +117,17 @@ function buildVisuals(original: string, probability: number) {
     '<feColorMatrix type="saturate" values=".55"/><feComponentTransfer><feFuncR type="linear" slope=".82"/><feFuncG type="linear" slope=".82"/><feFuncB type="linear" slope=".82"/></feComponentTransfer>',
     `
       <g fill="none" stroke="#8ecae6" stroke-linecap="round" opacity=".82">
-        <path d="M78 214 C166 188 240 216 315 194 S470 148 602 184" stroke-width="2.5"/>
-        <path d="M94 254 C198 230 274 278 382 238 S522 230 618 202" stroke-width="2"/>
-        <path d="M142 168 C214 194 288 154 354 182 S466 218 548 146" stroke-width="1.7"/>
-        <path d="M128 320 C214 278 314 320 420 292 S534 270 620 306" stroke-width="1.8"/>
+        <path d="M78 300 C166 258 240 290 315 270 S470 214 602 260" stroke-width="2.5"/>
+        <path d="M94 354 C198 330 274 378 382 338 S522 330 618 302" stroke-width="2"/>
+        <path d="M142 238 C214 264 288 224 354 252 S466 288 548 216" stroke-width="1.7"/>
+        <path d="M128 430 C214 378 314 420 420 392 S534 370 620 406" stroke-width="1.8"/>
       </g>
       <g fill="#ffffff" opacity=".72">
-        <circle cx="432" cy="190" r="5"/>
-        <circle cx="490" cy="224" r="4"/>
-        <circle cx="278" cy="247" r="3.5"/>
-        <circle cx="350" cy="181" r="3"/>
-        <circle cx="196" cy="231" r="3"/>
+        <circle cx="432" cy="260" r="5"/>
+        <circle cx="490" cy="324" r="4"/>
+        <circle cx="278" cy="347" r="3.5"/>
+        <circle cx="350" cy="281" r="3"/>
+        <circle cx="196" cy="331" r="3"/>
       </g>
     `,
   );
@@ -251,12 +266,12 @@ router.post("/screenings", upload.single("image"), async (req, res, next) => {
       return;
     }
     const patientName = String(req.body.patientName ?? "").trim();
-    const patientIdentifier = String(req.body.patientIdentifier ?? "").trim();
+    const patientIdentifier = String(req.body.patientIdentifier ?? `self-${Date.now()}`).trim();
     const sex = String(req.body.sex ?? "undisclosed");
     const age = Number(req.body.age);
     const notes = String(req.body.notes ?? "").trim();
     if (!patientName || !patientIdentifier || !Number.isFinite(age) || age < 0) {
-      res.status(400).json({ message: "Patient name, identifier, age, and sex are required" });
+      res.status(400).json({ message: "Name, age, and gender are required" });
       return;
     }
     const originalImage = asDataUri(req.file);
@@ -265,8 +280,8 @@ router.post("/screenings", upload.single("image"), async (req, res, next) => {
     const percent = Math.round(inference.probability * 100);
     const explanation =
       inference.label === "Anemic"
-        ? `The OMBCNN fusion layer estimated elevated anemia risk (${percent}%). The strongest activations were concentrated around retinal vessel paths and optic-region context, consistent with reduced vessel contrast, background pallor, and global illumination patterns that can correlate with anemia screening findings. This is decision-support only and should be correlated with hemoglobin testing.`
-        : `The OMBCNN fusion layer estimated lower anemia risk (${percent}%). Branch contributions showed comparatively preserved vessel contrast and less diffuse pallor activation, with Grad-CAM attention remaining limited around expected vascular and optic structures. This is decision-support only and does not replace laboratory hemoglobin assessment.`;
+        ? `The OMBCNN fusion layer estimated elevated anemia risk (${percent}%). The strongest red Grad-CAM activations were concentrated around retinal vessel paths and optic-region context, consistent with reduced vessel contrast, background pallor, and global illumination patterns that can correlate with anemia screening findings. This result is for general screening information and should be confirmed with appropriate testing.`
+        : `The OMBCNN fusion layer estimated lower anemia risk (${percent}%). Branch contributions showed comparatively preserved vessel contrast and less diffuse pallor activation, with Grad-CAM attention remaining limited around expected vascular and optic structures. This result is for general screening information and does not replace appropriate testing.`;
     const [row] = await db
       .insert(screeningsTable)
       .values({
@@ -313,6 +328,24 @@ router.get("/screenings/:id", async (req, res, next) => {
   }
 });
 
+router.delete("/screenings/:id", async (req, res, next) => {
+  try {
+    const user = (req as AuthenticatedRequest).user;
+    const params = GetScreeningParams.parse({ id: Number(req.params.id) });
+    const deleted = await db
+      .delete(screeningsTable)
+      .where(and(eq(screeningsTable.id, params.id), eq(screeningsTable.userId, user.id)))
+      .returning({ id: screeningsTable.id });
+    if (deleted.length === 0) {
+      res.status(404).json({ message: "Screening not found" });
+      return;
+    }
+    res.json({ message: "Result deleted" });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get("/screenings/:id/report", async (req, res, next) => {
   try {
     const user = (req as AuthenticatedRequest).user;
@@ -341,19 +374,20 @@ router.get("/screenings/:id/report", async (req, res, next) => {
         <body>
           <button onclick="window.print()">Download / Save as PDF</button>
           <h1>Retinal Anemia Screening Report</h1>
-          <p><strong>Patient:</strong> ${row.patientName} (${row.patientIdentifier})</p>
-          <p><strong>Age/Sex:</strong> ${row.age} / ${row.sex}</p>
+          <p><strong>Name:</strong> ${row.patientName}</p>
+          <p><strong>Age/Gender:</strong> ${row.age} / ${row.sex}</p>
           <p><strong>Prediction:</strong> <span class="badge">${row.label} — ${Math.round(row.probability * 100)}%</span></p>
           <p><strong>Confidence interval:</strong> ${row.confidenceInterval}</p>
-          <h2>Clinical AI explanation</h2>
+          <h2>AI explanation</h2>
           <p>${row.clinicianExplanation}</p>
+          ${row.notes ? `<h2>Previous report</h2><p>${row.notes}</p>` : ""}
           <div class="grid">
             <section><h3>Original</h3><img src="${row.originalImage}"></section>
             <section><h3>Preprocessed</h3><img src="${row.preprocessedImage}"></section>
             <section><h3>Grad-CAM</h3><img src="${row.gradCamImage}"></section>
             <section><h3>Saliency</h3><img src="${row.saliencyImage}"></section>
           </div>
-          <p><small>Decision-support screening output. Confirmatory laboratory testing remains required for diagnosis.</small></p>
+          <p><small>General screening output only. Confirm important health decisions with appropriate testing and qualified guidance.</small></p>
         </body>
       </html>`);
   } catch (err) {

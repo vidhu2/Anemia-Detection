@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Activity, LayoutDashboard, Search, LogOut, Eye, Settings, FilePlus } from "lucide-react";
+import { LayoutDashboard, LogOut, Eye, FilePlus } from "lucide-react";
 import { useGetCurrentUser, useLogoutUser, getGetCurrentUserQueryKey } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,7 +44,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       path: "/dashboard",
     },
     {
-      title: "New Screening",
+      title: "New Analysis",
       icon: FilePlus,
       path: "/screen",
     },
@@ -64,7 +64,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel className="text-xs font-semibold tracking-wider text-muted-foreground/70 uppercase mb-2">Workflow</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-xs font-semibold tracking-wider text-muted-foreground/70 uppercase mb-2">Menu</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {navItems.map((item) => (
@@ -90,15 +90,15 @@ export function AppLayout({ children }: AppLayoutProps) {
             <div className="flex flex-col gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-xs uppercase border border-primary/20">
-                  {user?.user?.fullName?.substring(0, 2) || "MD"}
+                  {user?.user?.fullName?.substring(0, 2) || "ME"}
                 </div>
                 <div className="flex flex-col overflow-hidden">
-                  <span className="text-sm font-medium truncate">{user?.user?.fullName || "Clinician"}</span>
+                  <span className="text-sm font-medium truncate">{user?.user?.fullName || "User"}</span>
                 </div>
               </div>
               <Button variant="outline" size="sm" onClick={handleLogout} className="w-full justify-start text-muted-foreground hover:text-foreground">
                 <LogOut className="w-4 h-4 mr-2" />
-                Secure Logout
+                Sign Out
               </Button>
             </div>
           </SidebarFooter>
