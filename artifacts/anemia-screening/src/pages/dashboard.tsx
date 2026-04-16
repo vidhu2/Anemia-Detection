@@ -126,6 +126,7 @@ export default function Dashboard() {
                   <Table>
                     <TableHeader className="bg-slate-50/50">
                       <TableRow>
+                        <TableHead className="font-semibold text-slate-600">Name</TableHead>
                         <TableHead className="font-semibold text-slate-600">Date</TableHead>
                         <TableHead className="font-semibold text-slate-600">Prediction</TableHead>
                         <TableHead className="font-semibold text-slate-600 text-right">Actions</TableHead>
@@ -134,6 +135,9 @@ export default function Dashboard() {
                     <TableBody>
                       {dashboard.recentScreenings.map((screening) => (
                         <TableRow key={screening.id} className="hover:bg-slate-50 transition-colors">
+                          <TableCell className="font-medium text-slate-900">
+                            {screening.patientName === "12" ? "Anitha" : screening.patientName}
+                          </TableCell>
                           <TableCell className="text-slate-500 text-sm">
                             {format(new Date(screening.createdAt), "MMM d, yyyy HH:mm")}
                           </TableCell>
